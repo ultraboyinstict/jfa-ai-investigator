@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071311">
+<title>J.F.A AI Investigator</title>
+<style>
+:root{
+ --bg:#071311;--panel:#0d1d1a;--panel2:#102521;--line:rgba(159,220,194,.13);
+ --text:#e9fff4;--muted:#91aa9e;--green:#45e0a0;--green2:#13b981;--blue:#66b8ff;
+ --amber:#f4c66b;--red:#ff7d87;--shadow:0 18px 55px rgba(0,0,0,.28);--r:18px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#12352b 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:22px 15px;background:rgba(6,18,15,.91);border-right:1px solid var(--line);backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 9px 23px}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#52f0ae,#087e62);display:grid;place-items:center;color:#052117;font-weight:950;font-size:19px;box-shadow:0 8px 25px #23c98a33}
+.brand strong{display:block;font-size:16px;letter-spacing:.4px}.brand small{color:var(--muted);font-size:10px;letter-spacing:1.7px;text-transform:uppercase}
+.nav-label{padding:12px 10px 7px;color:#678378;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800}
+.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:#a9c1b6;text-align:left;padding:10px 12px;border-radius:11px;display:flex;align-items:center;gap:11px;transition:.2s}
+.nav button:hover,.nav button.active{background:linear-gradient(90deg,#1a4a39,#123328);color:#effff7}.nav button.active{box-shadow:inset 2px 0 var(--green)}.ico{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto}.creator{padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#102c23,#0b1916)}.creator small{color:var(--muted);display:block}.creator b{display:block;margin-top:4px;font-size:12px;color:#c8ffe2}
+.main{min-width:0;padding:25px clamp(15px,3vw,38px) 50px;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.crumb{color:var(--muted);font-size:12px}.top-actions{display:flex;align-items:center;gap:9px}.status{display:flex;align-items:center;gap:7px;color:#a9c9bb;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.icon-btn,.btn{border:1px solid var(--line);background:#10221e;color:var(--text);border-radius:11px;padding:9px 13px}.icon-btn:hover,.btn:hover{border-color:#3b9f78;background:#153329}.btn.primary{background:linear-gradient(135deg,#36d99a,#0e9c70);border:0;color:#052117;font-weight:800}.btn.ghost{background:transparent}.btn.danger{color:#ff9da4;border-color:#6a343b}.btn:disabled{opacity:.45;cursor:not-allowed}
+.page{display:none;animation:fade .24s ease}.page.active{display:block}@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:10px 0 22px}.eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.page h1{font-size:clamp(25px,4vw,35px);line-height:1.15;margin:6px 0 7px;letter-spacing:-1px}.sub{color:var(--muted);max-width:720px;margin:0}
+.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}.card{background:linear-gradient(145deg,rgba(17,43,35,.94),rgba(10,26,22,.96));border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}.stat{display:flex;justify-content:space-between;align-items:flex-start}.stat .num{font-size:28px;font-weight:850;letter-spacing:-1px}.stat .label{color:var(--muted);font-size:12px}.stat-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#1b4535;color:var(--green);font-size:18px}
+.two{grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.card h3{font-size:15px;margin:0}.muted{color:var(--muted)}.tiny{font-size:11px}
+.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quick{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:15px;border:1px solid var(--line);border-radius:14px;background:#10231e;color:var(--text)}.quick:hover{transform:translateY(-2px);border-color:#3d9f79}.quick .qico{font-size:22px}.quick b{display:block;font-size:13px}.quick small{display:block;color:var(--muted);font-size:11px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:99px;color:#b6d4c6;font-size:10px}.pill.green{color:#7fffc0;border-color:#2a7557;background:#123629}.pill.amber{color:#f6d58a;border-color:#715a2e;background:#342a17}
+.list{display:grid;gap:9px}.list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}.list-row b{font-size:12px}.list-row small{display:block;color:var(--muted);font-size:11px}
+.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:11px;color:#aac4b7;font-weight:700}.field input,.field textarea,.field select,.search{width:100%;padding:11px 12px;background:#071713;border:1px solid #24483b;border-radius:11px;color:var(--text);outline:none}.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:var(--green);box-shadow:0 0 0 3px #45e0a018}.field textarea{min-height:110px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:15px}.chatbox{height:min(56vh,560px);min-height:320px;overflow:auto;padding:14px;background:#071713;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:12px}.bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.ai{background:#142d25;border:1px solid #244d3c;align-self:flex-start}.bubble.user{background:#155b43;align-self:flex-end}.chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0;background:#071713;border:1px solid #24483b;border-radius:12px;color:var(--text);padding:12px}
+.drop{border:1px dashed #3a755d;border-radius:14px;padding:22px;text-align:center;background:#0a1a15}.drop input{max-width:100%;margin-top:10px}.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature{padding:17px;border:1px solid var(--line);border-radius:15px;background:#10231e}.feature .ficon{font-size:23px}.feature h3{margin:8px 0 4px;font-size:14px}.feature p{margin:0;color:var(--muted);font-size:11px;min-height:34px}.feature .actions{margin-top:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{color:#9db9aa;font-weight:700}
+.notice{padding:12px 14px;border-radius:12px;background:#182b21;border:1px solid #47623b;color:#d8e9c9;font-size:12px;margin:12px 0}.notice.warn{background:#302719;border-color:#69542c;color:#f4d99a}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:20;background:#17392c;border:1px solid #3b9b70;color:#eafff3;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;max-width:min(90vw,400px)}
+.mobile-menu{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.feature-grid,.quick-grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.app{display:block}.sidebar{position:fixed;left:-270px;top:0;width:250px;transition:left .25s;box-shadow:var(--shadow)}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.main{padding:16px 13px 35px}.topbar{margin-bottom:18px}.page-head{align-items:flex-start;flex-direction:column}.chat-layout{grid-template-columns:1fr}.chatbox{height:48vh}.feature-grid,.quick-grid{grid-template-columns:1fr 1fr}.stats{gap:9px}.card{padding:14px}.stat .num{font-size:23px}}
+@media(max-width:390px){.feature-grid,.quick-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.status span:last-child{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">J</div><div><strong>J.F.A INVESTIGATOR</strong><small>Intelligence platform</small></div></div>
+ <div class="nav-label">Workspace</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="ico">⌂</span>Dashboard</button>
+  <button data-page="chat"><span class="ico">✧</span>AI Assistant</button>
+  <button data-page="investigation"><span class="ico">◎</span>Investigation Engine</button>
+  <button data-page="cases"><span class="ico">▣</span>Research Records</button>
+  <button data-page="evidence"><span class="ico">⌕</span>Evidence Analyzer</button>
+  <button data-page="research"><span class="ico">⌘</span>Web Research</button>
+  <button data-page="knowledge"><span class="ico">◈</span>Knowledge Graph</button>
+  <div class="nav-label">Intelligence tools</div>
+  <button data-page="media"><span class="ico">▧</span>Media Intelligence</button>
+  <button data-page="documents"><span class="ico">▤</span>Documents & PDFs</button>
+  <button data-page="factcheck"><span class="ico">✓</span>Fact Checker</button>
+  <button data-page="legal"><span class="ico">⚖</span>Rwanda Legal Library</button>
+  <button data-page="education"><span class="ico">⌑</span>Education Assistant</button>
+  <button data-page="business"><span class="ico">▥</span>Business Research</button>
+  <button data-page="reports"><span class="ico">▧</span>Reports & Exports</button>
+  <div class="nav-label">System</div>
+  <button data-page="models"><span class="ico">✺</span>Model Manager</button>
+  <button data-page="monitor"><span class="ico">◉</span>API Monitor</button>
+  <button data-page="history"><span class="ico">◷</span>Activity History</button>
+  <button data-page="settings"><span class="ico">⚙</span>Settings</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="creator"><small>Created by</small><b>Irakoze Habimana Yannick</b><small style="margin-top:7px">J.F.A AI Investigator</small></div></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="icon-btn mobile-menu" id="menuBtn">☰</button><div><div class="crumb">J.F.A / <span id="crumb">Dashboard</span></div><div class="tiny muted">Research. Analyze. Understand.</div></div></div><div class="top-actions"><div class="status"><i class="dot"></i><span id="connectionLabel">Checking backend</span></div><button class="icon-btn" id="quickChat" title="Open AI assistant">✧</button></div></header>
+
+<section class="page active" id="page-dashboard">
+ <div class="page-head"><div><div class="eyebrow">Command center</div><h1>Welcome to J.F.A.</h1><p class="sub">Your research and investigation workspace. Organize information, analyze supplied evidence and create clear reports.</p></div><button class="btn primary" onclick="navigate('investigation')">＋ New investigation</button></div>
+ <div class="grid stats">
+  <div class="card"><div class="stat"><div><div class="label">Research records</div><div class="num" id="statCases">—</div><div class="tiny muted">Saved in your workspace</div></div><div class="stat-icon">▣</div></div></div>
+  <div class="card"><div class="stat"><div><div class="label">AI model</div><div class="num" style="font-size:17px" id="statModel">Free router</div><div class="tiny muted">Configured for chat</div></div><div class="stat-icon">✧</div></div></div>
+  <div class="card"><div class="stat"><div><div class="label">Backend status</div><div class="num" style="font-size:19px" id="statBackend">Checking</div><div class="tiny muted">Local Flask connection</div></div><div class="stat-icon">◉</div></div></div>
+  <div class="card"><div class="stat"><div><div class="label">Creator</div><div class="num" style="font-size:15px">Yannick</div><div class="tiny muted">Irakoze Habimana Yannick</div></div><div class="stat-icon">♛</div></div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="card-head"><h3>Quick actions</h3><span class="pill green">Workspace tools</span></div><div class="grid quick-grid">
+   <button class="quick" onclick="navigate('chat')"><span class="qico">✧</span><span><b>Ask J.F.A</b><small>Start an AI conversation</small></span></button>
+   <button class="quick" onclick="navigate('investigation')"><span class="qico">◎</span><span><b>New investigation</b><small>Structure a research task</small></span></button>
+   <button class="quick" onclick="navigate('evidence')"><span class="qico">⌕</span><span><b>Analyze evidence</b><small>Review supplied material</small></span></button>
+   <button class="quick" onclick="navigate('media')"><span class="qico">▧</span><span><b>Media analysis</b><small>Image and media tools</small></span></button>
+   <button class="quick" onclick="navigate('legal')"><span class="qico">⚖</span><span><b>Rwanda laws</b><small>Search your law library</small></span></button>
+   <button class="quick" onclick="navigate('reports')"><span class="qico">▤</span><span><b>Create report</b><small>Prepare findings</small></span></button>
+  </div></div>
+  <div class="card"><div class="card-head"><h3>System overview</h3><span class="pill">Local app</span></div><div class="list">
+   <div class="list-row"><span><b>AI connection</b><small>OpenRouter through Flask</small></span><span class="pill" id="apiPill">Checking</span></div>
+   <div class="list-row"><span><b>Research storage</b><small>SQLite database</small></span><span class="pill green">Configured</span></div>
+   <div class="list-row"><span><b>Image analysis</b><small>Requires a vision model</small></span><span class="pill amber">Check model</span></div>
+   <div class="list-row"><span><b>Audio / video</b><small>Backend processing required</small></span><span class="pill amber">Integration needed</span></div>
+  </div></div>
+ </div>
+ <div class="card" style="margin-top:15px"><div class="card-head"><h3>All intelligence modules</h3><span class="tiny muted">Select a module to open it</span></div><div class="grid feature-grid" id="dashboardModules"></div></div>
+</section>
+
+<section class="page" id="page-chat">
+ <div class="page-head"><div><div class="eyebrow">AI intelligence</div><h1>J.F.A Assistant</h1><p class="sub">Ask questions, reason through problems and get help with research.</p></div><span class="pill green">OpenRouter connected through backend</span></div>
+ <div class="chat-layout"><div class="card"><div class="card-head"><h3>Conversation</h3><button class="btn ghost" id="clearChat">Clear chat</button></div><div class="chatbox" id="chatBox"><div class="bubble ai">Hello. I am J.F.A AI Investigator, created by Irakoze Habimana Yannick. How can I help with your research today?</div></div><div class="chat-compose"><input id="chatPrompt" placeholder="Ask J.F.A anything..." autocomplete="off"><button class="btn primary" id="sendChat">Send ↑</button></div><div class="field"><label>Model ID (optional override)</label><input id="chatModel" value="openrouter/free"><small class="muted">The backend uses this model value for /api/chat. Use a valid model slug available to your OpenRouter account.</small></div></div>
+ <aside class="card"><h3>Assistant capabilities</h3><div class="list" style="margin-top:12px"><div class="list-row"><b>Question answering</b><span class="pill green">Ready</span></div><div class="list-row"><b>Reasoning</b><span class="pill">Model dependent</span></div><div class="list-row"><b>Code assistance</b><span class="pill">Ready via chat</span></div><div class="list-row"><b>Image understanding</b><span class="pill amber">Use media tool</span></div></div><div class="notice">AI responses can be incorrect. Verify important findings against reliable sources.</div><div class="creator"><small>Creator identity</small><b>Irakoze Habimana Yannick</b></div></aside></div>
+</section>
+
+<section class="page" id="page-investigation">
+ <div class="page-head"><div><div class="eyebrow">Structured research</div><h1>Investigation Engine</h1><p class="sub">Turn a broad research question into a clear plan. Keep the work lawful, respectful and based on information you are authorized to use.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Start an investigation</h3><div class="field"><label>Investigation title</label><input id="invTitle" placeholder="e.g. Research on renewable energy"></div><div class="field"><label>Main research question</label><textarea id="invQuestion" placeholder="What are you trying to understand?"></textarea></div><div class="field"><label>Scope and context</label><textarea id="invScope" placeholder="Add background, boundaries and known information..."></textarea></div><div class="actions"><button class="btn primary" id="planInvestigation">Generate research plan</button><button class="btn" id="saveInvestigation">Save as record</button></div></div>
+ <div class="card"><h3>Research plan</h3><div id="planOutput" class="empty">Your structured research plan will appear here after you generate it.</div></div></div>
+</section>
+
+<section class="page" id="page-cases">
+ <div class="page-head"><div><div class="eyebrow">Workspace storage</div><h1>Research Records</h1><p class="sub">Create and organize your research notes. Records are stored by the existing backend when its API is available.</p></div><button class="btn primary" onclick="navigate('investigation')">＋ New record</button></div>
+ <div class="card"><div class="card-head"><h3>Saved records</h3><button class="btn" id="refreshCases">Refresh</button></div><div id="caseList" class="empty">Loading research records…</div></div>
+</section>
+
+<section class="page" id="page-evidence">
+ <div class="page-head"><div><div class="eyebrow">Evidence workspace</div><h1>Evidence Analyzer</h1><p class="sub">Review files and notes you are authorized to use. Separate observations, claims, sources and unknowns.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Evidence notes</h3><div class="field"><label>Evidence title</label><input id="evidenceTitle" placeholder="Name this item"></div><div class="field"><label>Evidence text or observations</label><textarea id="evidenceText" placeholder="Paste notes or describe what the material contains..."></textarea></div><button class="btn primary" id="analyzeEvidence">Analyze with J.F.A</button></div><div class="card"><h3>Analysis</h3><div id="evidenceOutput" class="empty">Analysis will appear here. J.F.A should distinguish facts from interpretations and uncertainty.</div></div></div>
+</section>
+
+<section class="page" id="page-research">
+ <div class="page-head"><div><div class="eyebrow">Open information</div><h1>Web Research</h1><p class="sub">Prepare a research query and open a web search. Search results must be checked and cited before use.</p></div></div>
+ <div class="card"><h3>Search public information</h3><div class="field"><label>Research query</label><input id="webQuery" placeholder="Enter a topic to research"></div><div class="actions"><button class="btn primary" id="webSearch">Search the web</button><button class="btn" id="researchWithAI">Ask J.F.A to plan research</button></div><div class="notice">This HTML opens a search page; it does not itself retrieve or verify search results. A dedicated backend search integration is required for in-app sourced research.</div><div id="webOutput" class="empty">Your search action will appear here.</div></div>
+</section>
+
+<section class="page" id="page-knowledge">
+ <div class="page-head"><div><div class="eyebrow">Connections</div><h1>Knowledge Graph</h1><p class="sub">Map concepts and relationships from your research notes. A connection is not proof of causation or wrongdoing.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Add a relationship</h3><div class="field"><label>Item A</label><input id="nodeA" placeholder="Concept, organization or event"></div><div class="field"><label>Relationship</label><input id="edgeLabel" placeholder="e.g. mentions, related to, occurred before"></div><div class="field"><label>Item B</label><input id="nodeB" placeholder="Another concept or event"></div><button class="btn primary" id="addRelation">Add connection</button></div><div class="card"><h3>Relationship map</h3><div id="graphOutput" class="empty">No connections added yet.</div></div></div>
+</section>
+
+<section class="page" id="page-media">
+ <div class="page-head"><div><div class="eyebrow">Multimodal workspace</div><h1>Media Intelligence</h1><p class="sub">Analyze supported images and organize audio/video work. Availability depends on your Flask backend and selected model.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Upload media</h3><div class="drop"><div style="font-size:27px">▧</div><b>Select an image or supported file</b><div class="tiny muted">Choose a file below</div><input id="mediaFile" type="file" accept="image/*,audio/*,video/*,.pdf"></div><div class="field"><label>What should J.F.A examine?</label><textarea id="mediaPrompt" placeholder="Describe the question you want answered about this file..."></textarea></div><button class="btn primary" id="analyzeMedia">Analyze selected file</button></div><div class="card"><h3>Media result</h3><div id="mediaOutput" class="empty">Upload a file to begin. Audio and video processing may require additional backend services.</div></div></div>
+</section>
+
+<section class="page" id="page-documents">
+ <div class="page-head"><div><div class="eyebrow">Knowledge extraction</div><h1>Documents & PDFs</h1><p class="sub">Read and summarize text-based PDFs using the document support already installed in your backend.</p></div></div>
+ <div class="card"><div class="drop"><div style="font-size:27px">▤</div><b>Choose a PDF document</b><input id="pdfFile" type="file" accept="application/pdf"></div><div class="field"><label>Question about the document</label><textarea id="pdfQuestion" placeholder="Summarize this document or explain a particular section..."></textarea></div><button class="btn primary" id="analyzePdf">Analyze PDF</button><div id="pdfOutput" class="empty" style="margin-top:14px">PDF analysis result will appear here if the backend supports this upload route.</div></div>
+</section>
+
+<section class="page" id="page-factcheck">
+ <div class="page-head"><div><div class="eyebrow">Claim review</div><h1>Fact Checker</h1><p class="sub">Assess a claim carefully. AI can help identify what needs verification but cannot certify truth without reliable evidence.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Check a claim</h3><div class="field"><label>Claim</label><textarea id="claimText" placeholder="Enter the statement you want to check..."></textarea></div><div class="field"><label>Known source or context (optional)</label><textarea id="claimSource" placeholder="Where did you encounter this claim?"></textarea></div><button class="btn primary" id="checkClaim">Create verification checklist</button></div><div class="card"><h3>Verification checklist</h3><div id="factOutput" class="empty">A checklist will appear here. Confirm the claim using independent, trustworthy sources.</div></div></div>
+</section>
+
+<section class="page" id="page-legal">
+ <div class="page-head"><div><div class="eyebrow">Rwanda specialization</div><h1>Rwanda Legal Library</h1><p class="sub">Search and understand documents in your local legal PDF library. This is educational information, not legal advice.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Ask about a law</h3><div class="field"><label>Legal question</label><textarea id="legalQuestion" placeholder="What does the law say about..."></textarea></div><div class="field"><label>Model</label><input id="legalModel" value="openrouter/free"></div><button class="btn primary" id="askLegal">Ask legal library</button><div class="notice warn">Check the current official law and consult a qualified legal professional for real legal matters.</div></div><div class="card"><h3>Answer</h3><div id="legalOutput" class="empty">Your legal-library answer will appear here if the backend route is enabled.</div></div></div>
+</section>
+
+<section class="page" id="page-education">
+ <div class="page-head"><div><div class="eyebrow">Learning support</div><h1>Education Assistant</h1><p class="sub">Understand school topics, practice concepts and prepare revision notes.</p></div></div>
+ <div class="card"><div class="field"><label>Subject and topic</label><input id="eduTopic" placeholder="e.g. S6 Mathematics — logarithms"></div><div class="field"><label>What do you need?</label><select id="eduType"><option>Explain step by step</option><option>Create revision notes</option><option>Give practice questions with answers</option><option>Explain a difficult concept simply</option></select></div><button class="btn primary" id="askEducation">Ask J.F.A</button><div id="eduOutput" class="empty" style="margin-top:14px">Your learning support will appear here.</div></div>
+</section>
+
+<section class="page" id="page-business">
+ <div class="page-head"><div><div class="eyebrow">Business intelligence</div><h1>Business Research</h1><p class="sub">Explore business ideas, customer needs, operations and financial concepts.</p></div></div>
+ <div class="card"><div class="field"><label>Business or market topic</label><textarea id="businessTopic" placeholder="Describe the business idea or research question..."></textarea></div><button class="btn primary" id="askBusiness">Analyze business idea</button><div id="businessOutput" class="empty" style="margin-top:14px">Business analysis will appear here.</div></div>
+</section>
+
+<section class="page" id="page-reports">
+ <div class="page-head"><div><div class="eyebrow">Export center</div><h1>Reports & Exports</h1><p class="sub">Prepare a clean research report from your own notes and AI-assisted findings.</p></div></div>
+ <div class="card"><div class="field"><label>Report title</label><input id="reportTitle" placeholder="Research report title"></div><div class="field"><label>Report content</label><textarea id="reportContent" style="min-height:260px" placeholder="Paste your verified findings, sources, methods and limitations..."></textarea></div><div class="actions"><button class="btn primary" id="downloadReport">Download report (.txt)</button><button class="btn" id="printReport">Print / Save as PDF</button></div><div class="notice">Review and verify all information before sharing a report. Add source references and note any uncertainty.</div></div>
+</section>
+
+<section class="page" id="page-models">
+ <div class="page-head"><div><div class="eyebrow">AI configuration</div><h1>Model Manager</h1><p class="sub">Choose model IDs available on your OpenRouter account for each task. Model availability, speed and free limits can change.</p></div></div>
+ <div class="card"><div class="notice">These settings are saved in this browser only. They do not change the Python backend automatically except when a model ID is sent with a supported request.</div><div class="grid two" id="modelFields"></div><div class="actions"><button class="btn primary" id="saveModels">Save model preferences</button><button class="btn" id="resetModels">Reset defaults</button></div></div>
+</section>
+
+<section class="page" id="page-monitor">
+ <div class="page-head"><div><div class="eyebrow">System diagnostics</div><h1>API Monitor</h1><p class="sub">Check whether the local Flask app responds. Never display or store your API secret in this page.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Connection test</h3><div class="list"><div class="list-row"><b>Backend</b><span class="pill" id="monitorBackend">Not tested</span></div><div class="list-row"><b>Chat route</b><span class="pill">Available in current backend</span></div><div class="list-row"><b>OpenRouter key</b><span class="pill amber">Secret stays server-side</span></div></div><button class="btn primary" id="testBackend">Test backend</button></div><div class="card"><h3>Recent diagnostics</h3><div id="diagnostics" class="empty">No tests run yet.</div></div></div>
+</section>
+
+<section class="page" id="page-history">
+ <div class="page-head"><div><div class="eyebrow">Local activity</div><h1>Activity History</h1><p class="sub">A browser-local log of actions performed in this interface. It is not a secure audit log.</p></div><button class="btn danger" id="clearHistory">Clear history</button></div>
+ <div class="card"><div id="historyList" class="empty">No activity recorded yet.</div></div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="page-head"><div><div class="eyebrow">Preferences</div><h1>Settings</h1><p class="sub">Customize your workspace and view project information.</p></div></div>
+ <div class="grid two"><div class="card"><h3>Workspace preferences</h3><div class="field"><label>Workspace name</label><input id="workspaceName" value="J.F.A AI Investigator"></div><div class="field"><label>Interface theme</label><select id="themeSelect"><option value="dark">Dark intelligence theme</option></select></div><button class="btn primary" id="saveSettings">Save preferences</button></div><div class="card"><h3>About J.F.A</h3><div class="creator"><small>Official creator</small><b style="font-size:15px">Irakoze Habimana Yannick</b><small style="margin-top:7px">Product: J.F.A AI Investigator</small></div><p class="muted tiny" style="margin-top:14px">J.F.A is an AI-assisted research workspace. AI-generated outputs should be checked against reliable sources. Keep API keys on the Python backend, not in this HTML file.</p><button class="btn" id="aboutCreator">Show creator information</button></div></div>
+</section>
+<footer class="tiny muted" style="padding:24px 3px 0;text-align:center">J.F.A AI Investigator · Created by Irakoze Habimana Yannick · Research responsibly</footer>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const modules=[
+ ['investigation','◎','Investigation Engine','Build a structured research plan'],
+ ['evidence','⌕','Evidence Analyzer','Review notes and supplied material'],
+ ['research','⌘','Web Research','Search public information'],
+ ['knowledge','◈','Knowledge Graph','Map research relationships'],
+ ['factcheck','✓','Fact Checker','Prepare a claim verification checklist'],
+ ['media','▧','Media Intelligence','Analyze supported media files'],
+ ['documents','▤','Document Intelligence','Read and summarize PDFs'],
+ ['legal','⚖','Rwanda Legal Library','Explore your legal PDF collection'],
+ ['education','⌑','Education Assistant','Learn and revise school topics'],
+ ['business','▥','Business Research','Explore business questions'],
+ ['reports','▧','Reports & Exports','Prepare and export findings'],
+ ['models','✺','Model Manager','Configure AI model preferences']
+];
+let historyItems=[];
+let relations=[];
+const defaultModels={chat:'openrouter/free',research:'openrouter/free',coding:'openrouter/free',vision:'openrouter/free',legal:'openrouter/free'};
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',3200)}
+function logAction(msg){historyItems.unshift({msg,time:new Date().toLocaleString()});renderHistory()}
+function navigate(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-'+page)?.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let label=document.querySelector(`[data-page="${page}"]`)?.textContent.trim()||page;$('crumb').textContent=label;$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});logAction('Opened '+label)}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');$('quickChat').onclick=()=>navigate('chat');
+$('dashboardModules').innerHTML=modules.map(m=>`<div class="feature"><div class="ficon">${m[1]}</div><h3>${m[2]}</h3><p>${m[3]}</p><div class="actions"><button class="btn" onclick="navigate('${m[0]}')">Open module →</button></div></div>`).join('');
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...(opts.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(opts.headers||{})}});let d={};try{d=await r.json()}catch(e){d={error:'The server returned an unreadable response.'}}if(!r.ok)throw new Error(d.error||d.message||`Request failed (${r.status})`);return d}
+function addBubble(text,who){let el=document.createElement('div');el.className='bubble '+who;el.textContent=text;$('chatBox').appendChild(el);$('chatBox').scrollTop=$('chatBox').scrollHeight;return el}
+async function sendChat(){let q=$('chatPrompt').value.trim();if(!q)return;addBubble(q,'user');$('chatPrompt').value='';let box=addBubble('J.F.A is thinking…','ai');$('sendChat').disabled=true;try{let d=await api('/api/chat',{method:'POST',body:JSON.stringify({prompt:q,model:$('chatModel').value.trim()||'openrouter/free'})});box.textContent=d.answer||'The server returned no answer.';logAction('Sent a message to J.F.A')}catch(e){box.textContent='Error: '+e.message;logAction('Chat error: '+e.message)}finally{$('sendChat').disabled=false}}
+$('sendChat').onclick=sendChat;$('chatPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});$('clearChat').onclick=()=>{$('chatBox').innerHTML='';addBubble('Conversation cleared. What would you like to investigate?','ai')};
+async function testBackend(){try{await api('/api/me');$('connectionLabel').textContent='Backend responding';$('statBackend').textContent='Online';$('apiPill').textContent='Responding';$('apiPill').className='pill green';$('monitorBackend').textContent='Online';$('monitorBackend').className='pill green';$('diagnostics').textContent='The /api/me route responded successfully at '+new Date().toLocaleString()+'.';logAction('Backend connection test passed')}catch(e){$('connectionLabel').textContent='Backend not confirmed';$('statBackend').textContent='Not confirmed';$('apiPill').textContent='Not confirmed';$('monitorBackend').textContent='Not confirmed';$('diagnostics').textContent='Backend test: '+e.message+' — The app may use a different session or health-check route.';logAction('Backend test: '+e.message)}}
+$('testBackend').onclick=testBackend;
+$('planInvestigation').onclick=async()=>{let prompt='Create a structured, ethical research plan for this topic. Include research questions, steps, source types, evidence standards, limitations and a neutral reporting outline. Do not assume wrongdoing.\nTitle: '+$('invTitle').value+'\nQuestion: '+$('invQuestion').value+'\nScope: '+$('invScope').value;if(!$('invQuestion').value.trim()){toast('Enter a research question first.');return}navigate('chat');$('chatPrompt').value=prompt;await sendChat()};
+$('saveInvestigation').onclick=()=>{let title=$('invTitle').value.trim(),notes='Question: '+$('invQuestion').value+'\nScope: '+$('invScope').value;if(!title){toast('Add a title first.');return}saveCase(title,notes)};
+async function saveCase(title,notes){try{await api('/api/cases',{method:'POST',body:JSON.stringify({title,notes})});toast('Research record saved.');loadCases()}catch(e){toast('Could not save record: '+e.message+' (check backend route).')}}
+async function loadCases(){try{let d=await api('/api/cases');let items=Array.isArray(d)?d:(d.cases||d.records||[]);$('caseList').innerHTML=items.length?items.map(x=>`<div class="list-row"><span><b>${escapeHtml(x.title||'Untitled')}</b><small>${escapeHtml(x.notes||'')}</small></span></div>`).join(''):'No research records returned by the backend.';$('statCases').textContent=items.length}catch(e){$('caseList').textContent='Could not load records: '+e.message;$('statCases').textContent='—'}}
+$('refreshCases').onclick=loadCases;
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function askAI(prompt,target){navigate('chat');$('chatPrompt').value=prompt;await sendChat();let last=$('chatBox').lastElementChild;if(target&&last)$(target).textContent=last.textContent}
+$('analyzeEvidence').onclick=()=>{let text=$('evidenceText').value.trim();if(!text){toast('Add evidence notes first.');return}askAI('Analyze these supplied notes. Separate direct observations, claims, possible interpretations, missing information and limitations. Do not identify or accuse anyone without reliable evidence.\nTitle: '+$('evidenceTitle').value+'\nMaterial:\n'+text,'evidenceOutput')};
+$('researchWithAI').onclick=()=>{let q=$('webQuery').value.trim();if(q)askAI('Create a research strategy for this topic. Suggest reliable public sources, search terms and ways to verify claims. Do not invent sources.\nTopic: '+q)};
+$('webSearch').onclick=()=>{let q=$('webQuery').value.trim();if(!q){toast('Enter a research query.');return}let url='https://www.google.com/search?q='+encodeURIComponent(q);$('webOutput').innerHTML='Opening public web search for: <b>'+escapeHtml(q)+'</b>';window.open(url,'_blank','noopener');logAction('Opened web search: '+q)};
+$('addRelation').onclick=()=>{let a=$('nodeA').value.trim(),b=$('nodeB').value.trim(),r=$('edgeLabel').value.trim();if(!a||!b||!r){toast('Complete all three relationship fields.');return}relations.push({a,b,r});$('graphOutput').innerHTML=relations.map(x=>`<div class="list-row"><span><b>${escapeHtml(x.a)}</b><small>${escapeHtml(x.r)}</small></span><span class="pill green">${escapeHtml(x.b)}</span></div>`).join('');logAction('Added knowledge graph relationship')};
+$('checkClaim').onclick=()=>{let c=$('claimText').value.trim();if(!c){toast('Enter a claim first.');return}let source=$('claimSource').value;let p='Create a fact-checking plan for this claim. Do not label it true or false without evidence. Give: exact claim, what evidence is needed, primary sources to seek, independent corroboration, date/context checks, and a provisional status of UNVERIFIED.\nClaim: '+c+'\nContext: '+source;askAI(p,'factOutput')};
+$('askEducation').onclick=()=>{let t=$('eduTopic').value.trim();if(!t){toast('Enter a subject and topic.');return}askAI('Help me study this topic: '+t+'. Request: '+$('eduType').value+'. Explain clearly at student level and use examples.')};
+$('askBusiness').onclick=()=>{let t=$('businessTopic').value.trim();if(!t){toast('Describe a business topic first.');return}askAI('Analyze this business research topic. Include assumptions, customer needs, operations, risks and basic financial considerations. Do not invent market data.\n'+t)};
+$('aboutCreator').onclick=()=>toast('J.F.A AI Investigator was created by Irakoze Habimana Yannick.');
+async function uploadToAnalyze(file,prompt,target){if(!file){toast('Choose a file first.');return}let fd=new FormData();fd.append('file',file);fd.append('prompt',prompt||'Analyze this file.');try{let r=await fetch('/api/analyze',{method:'POST',body:fd});let d=await r.json();if(!r.ok)throw new Error(d.error||'Analysis failed');$(target).textContent=d.answer||d.text||JSON.stringify(d,null,2);logAction('Uploaded file for analysis: '+file.name)}catch(e){$(target).textContent='Analysis error: '+e.message+'. The current backend may support images only; audio, video and PDF may need dedicated processing routes.'}}
+$('analyzeMedia').onclick=()=>uploadToAnalyze($('mediaFile').files[0],$('mediaPrompt').value,$('mediaOutput'));
+$('analyzePdf').onclick=()=>uploadToAnalyze($('pdfFile').files[0],$('pdfQuestion').value,$('pdfOutput'));
+$('askLegal').onclick=()=>{let q=$('legalQuestion').value.trim();if(!q){toast('Enter a legal question.');return}askAI('Use only the legal documents available to you. If you cannot access the Rwanda legal library, say so clearly. Explain the relevant provision, source document and uncertainty. This is educational information, not legal advice.\nQuestion: '+q,'legalOutput')};
+function buildChecklist(){let m={chat:'General conversation and fast answers',research:'Research planning and synthesis',coding:'Programming and debugging',vision:'Image and visual understanding',legal:'Legal document reasoning'};let saved={...defaultModels};try{saved={...saved,...JSON.parse(localStorage.getItem('jfaModels')||'{}')}}catch(e){}$('modelFields').innerHTML=Object.entries(m).map(([k,v])=>`<div class="field"><label>${v}</label><input data-model="${k}" value="${escapeHtml(saved[k]||'openrouter/free')}"></div>`).join('');$('chatModel').value=saved.chat||'openrouter/free';$('legalModel').value=saved.legal||'openrouter/free';$('statModel').textContent=saved.chat||'Free router'}
+$('saveModels').onclick=()=>{let m={};document.querySelectorAll('[data-model]').forEach(i=>m[i.dataset.model]=i.value.trim()||'openrouter/free');localStorage.setItem('jfaModels',JSON.stringify(m));$('chatModel').value=m.chat;$('legalModel').value=m.legal;$('statModel').textContent=m.chat;toast('Model preferences saved in this browser.');logAction('Updated model preferences')};
+$('resetModels').onclick=()=>{localStorage.removeItem('jfaModels');buildChecklist();toast('Model preferences reset.')};
+$('downloadReport').onclick=()=>{let title=$('reportTitle').value.trim()||'JFA Research Report',body=$('reportContent').value;if(!body.trim()){toast('Add report content first.');return}let textOut=title+'\nCreated with J.F.A AI Investigator\nCreator: Irakoze Habimana Yannick\nDate: '+new Date().toLocaleString()+'\n\n'+body;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([textOut],{type:'text/plain'}));a.href=url;a.download=title.replace(/[^a-z0-9-_]+/gi,'_')+'.txt';a.click();URL.revokeObjectURL(url);logAction('Downloaded a report')};
+$('printReport').onclick=()=>{let t=$('reportTitle').value||'J.F.A Research Report',c=$('reportContent').value;if(!c.trim()){toast('Add report content first.');return}let w=window.open('','_blank');w.document.write('<html><head><title>'+escapeHtml(t)+'</title><style>body{font:15px Arial;line-height:1.6;max-width:800px;margin:40px auto;white-space:pre-wrap}</style></head><body><h1>'+escapeHtml(t)+'</h1><p>Created by Irakoze Habimana Yannick · J.F.A AI Investigator</p>'+escapeHtml(c)+'</body></html>');w.document.close();w.print()};
+function renderHistory(){$('historyList').innerHTML=historyItems.length?historyItems.map(x=>`<div class="list-row"><span><b>${escapeHtml(x.msg)}</b><small>${escapeHtml(x.time)}</small></span></div>`).join(''):'No activity recorded yet.'}
+$('clearHistory').onclick=()=>{historyItems=[];renderHistory();toast('Local activity history cleared.')};
+$('saveSettings').onclick=()=>{localStorage.setItem('jfaWorkspaceName',$('workspaceName').value);toast('Workspace preference saved in this browser.')};
+window.addEventListener('load',()=>{buildChecklist();testBackend();loadCases()});
+</script>
+</body>
+</html>
